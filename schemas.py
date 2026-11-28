@@ -1,5 +1,6 @@
-from pydantic import BaseModel, Field
-
+from pydantic import BaseModel, Field, ConfigDict
+from typing import Optional
+#auth
 class RegisterIn(BaseModel):
     username: str = Field(min_length=3, max_length=100)
 
@@ -24,3 +25,31 @@ class TokenOut(BaseModel):
 class ChangePasswordIn(BaseModel):
     old_password: str
     new_password: str = Field(min_length=8, max_length=64)
+
+#products
+class ProductIn(BaseModel):
+    name:str= Field(min_length = 1, max_length= 100_)
+    description: Optional[str]
+    quantity: int= Field(default=0, ge=0)
+    price: int= Field(default= 0, ge=0)
+    available: bool=True
+
+class ProductUpdate(BaseModel):
+    name: Optional[str] = Field(default=None, min_length=1, max_length=100)
+    description: Optional[str] = None
+    price: Optional[int] = Field(default=None, ge=0)
+
+class ProductStockIn(BaseModel):
+    quantity: Optional[int]= Field(default=None, ge=0)
+    available: Optional[bool] = None
+
+class ORM(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+class ProductOut(ORM):
+    id:int
+    name:str
+    desciption: Optional[str]
+    quantity: int
+    price: int
+    available: bool
