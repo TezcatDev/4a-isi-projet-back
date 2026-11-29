@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-from routers import auth
+from routers import auth, products
 from database import create_db
 from contextlib import asynccontextmanager
 
@@ -13,4 +13,5 @@ async def lifespan(app: FastAPI):
 app = FastAPI(lifespan=lifespan)
 
 app.include_router(auth.router)
-app.include_router(auth.me_router)    
+app.include_router(auth.me_router)   
+app.include_router(products.router) 
