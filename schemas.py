@@ -1,5 +1,6 @@
 from pydantic import BaseModel, Field, ConfigDict
 from typing import Optional
+from datetime import date
 #auth
 class RegisterIn(BaseModel):
     username: str = Field(min_length=3, max_length=100)
@@ -53,3 +54,16 @@ class ProductOut(ORM):
     quantity: int
     price: int
     available: bool
+
+#closures
+class TimeSlot(BaseModel):
+    start_date:date
+    end_date:date
+
+class ClosureIn(TimeSlot):
+    reason: Optional[str] = Field(default=None, max_length=300)
+
+class ClosureOut(ClosureIn):
+    model_config = ConfigDict(from_attributes=True)
+    id:int
+    id_admin: int
