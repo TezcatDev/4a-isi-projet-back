@@ -77,6 +77,22 @@ def delete_menu(id: int, admin: User = Depends(require_admin), session: Session 
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 @router.put("/{id}/availability", response_model=list[AvailabilityOut], summary="replace availability from a menu") #admin only
-def temp(id: int): return None
+def set_availability(id: int,  data: list[AvailabilityIn], admin: User = Depends(require_admin), session: Session = Depends(get_session)):
+    getHelper(session, id) #vérifie que le menu id existe bien en base
+    for old in session.exec(select(Availability).where(Availability.id_menu == id)).all():
+        session.delete(old)
+    new = [Availability(id_menu=id, **a.model_dump()) for a in data]
+    session.add_all(new)
+    session.commit()
+    for a in new:
+        session.refresh(a)
+    return new
+
 @router.patch("/{id}/stock", response_model=MenuOut, summary="set stock in a menu") #admin
-def temp(id: int): return None
+def set_menu_stock(id: int, data: MenuStockIn,admin: User = Depends(require_admin), session: Session = Depends(get_session)):
+    menu = getHelper(session, id)
+    menu.quantity = data.quantity
+    session.add(menu)
+    session.commit()
+    session.refresh(menu)
+    return printMenus(session, menu)
