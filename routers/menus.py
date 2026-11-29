@@ -5,9 +5,11 @@ from datetime import date
 from database import get_session
 from dependencies import require_admin
 from models import Menu, Product, MenuProduct, Availability, User
-from sqlmodel import Session, select
+from sqlmodel import Session, select, delete
 from utils import isClosed
 from typing import Optional
+from sqlalchemy.exc import IntegrityError
+
 
 router = APIRouter(prefix="/menus", tags=["menus"])
 
@@ -64,7 +66,16 @@ def create_menu(data: MenuIn, admin: User = Depends(require_admin),session: Sess
     return printMenus(session, menu)
 
 @router.delete("/{id}", summary="delete a menu", status_code= status.HTTP_204_NO_CONTENT) #admin
-def temp(id: int): return None
+def delete_menu(id: int, admin: User = Depends(require_admin), session: Session = Depends(get_session)):
+    menu = getHelper(session, id)
+    try:
+        session.delete(menu)
+        session.commit()
+    except IntegrityError:
+        session.rollback()
+        raise HTTPException(status.HTTP_409_CONFLICT, "Menu déjà dans une commande")
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
 @router.put("/{id}/availability", response_model=list[AvailabilityOut], summary="replace availability from a menu") #admin only
 def temp(id: int): return None
 @router.patch("/{id}/stock", response_model=MenuOut, summary="set stock in a menu") #admin
