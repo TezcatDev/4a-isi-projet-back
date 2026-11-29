@@ -56,7 +56,11 @@ class ProductOut(ORM):
     available: bool
 
 #closures
-class ClosureIn(date):
+class TimeSlot(BaseModel):
+    start_date:date
+    end_date:date
+
+class ClosureIn(TimeSlot):
     reason: Optional[str] = Field(default=None, max_length=300)
 
 class ClosureOut(ClosureIn):
