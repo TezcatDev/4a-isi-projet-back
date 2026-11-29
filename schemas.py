@@ -67,3 +67,41 @@ class ClosureOut(ClosureIn):
     model_config = ConfigDict(from_attributes=True)
     id:int
     id_admin: int
+
+#menus
+
+class MenuProductIn(BaseModel):
+    id_product: int
+    quantity: int = Field(default=1, gt=0)
+
+class MenuProductOut(BaseModel):
+    id_product: int
+    name: str
+    quantity: int
+
+class AvailabilityIn(TimeSlot):
+    weekday: int = Field(ge=1, le=7)
+
+class AvailabilityOut(AvailabilityIn):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+
+class MenuIn(BaseModel):
+    name: str = Field(min_length=1, max_length=100)
+    description: Optional[str] = None
+    quantity: int = Field(default=0, ge=0)
+    price: int = Field(default=0, ge=0)
+    products: list[MenuProductIn] = []
+    availabilities: list[AvailabilityIn] = []
+
+class MenuStockIn(BaseModel):
+    quantity: int = Field(ge=0)
+
+class MenuOut(BaseModel):
+    id: int
+    name: str
+    description: Optional[str]
+    quantity: int
+    price: int
+    products: list[MenuProductOut]
+    availabilities: list[AvailabilityOut]
