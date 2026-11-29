@@ -28,7 +28,7 @@ class ChangePasswordIn(BaseModel):
 
 #products
 class ProductIn(BaseModel):
-    name:str= Field(min_length = 1, max_length= 100_)
+    name:str= Field(min_length = 1, max_length= 100)
     description: Optional[str]
     quantity: int= Field(default=0, ge=0)
     price: int= Field(default= 0, ge=0)
@@ -49,7 +49,7 @@ class ORM(BaseModel):
 class ProductOut(ORM):
     id:int
     name:str
-    desciption: Optional[str]
+    description: Optional[str]
     quantity: int
     price: int
     available: bool
