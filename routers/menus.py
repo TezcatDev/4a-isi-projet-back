@@ -96,3 +96,6 @@ def set_menu_stock(id: int, data: MenuStockIn,admin: User = Depends(require_admi
     session.commit()
     session.refresh(menu)
     return printMenus(session, menu)
+
+
+@router.patch("/{id}",response_model=MenuOut, summary="Update a menu")
