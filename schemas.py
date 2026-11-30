@@ -105,3 +105,9 @@ class MenuOut(BaseModel):
     price: int
     products: list[MenuProductOut]
     availabilities: list[AvailabilityOut]
+
+class MenuUpdateIn(BaseModel):
+    name: Optional[str] = Field(default=None, min_length=1, max_length=100)
+    description: Optional[str] = None
+    price: Optional[int] = Field(default=None, ge=0)
+    products: Optional[list[MenuProductIn]] = None    
