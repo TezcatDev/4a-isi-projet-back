@@ -123,7 +123,7 @@ class OrderProductIn(BaseModel):
 
 
 class OrderIn(BaseModel):
-    pickup_date: date
+    pickup_date: Optional[date] = None
     menus: list[OrderMenuIn] = []
     products: list[OrderProductIn] = []
 
