@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-from routers import auth, products, closures, menus
+from routers import auth, products, closures, menus, users
 from database import create_db
 from contextlib import asynccontextmanager
 from fastapi.middleware.cors import CORSMiddleware
@@ -28,3 +28,4 @@ app.include_router(auth.me_router)
 app.include_router(products.router) 
 app.include_router(closures.router)
 app.include_router(menus.router)
+app.include_router(users.router)
