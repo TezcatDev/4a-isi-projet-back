@@ -23,7 +23,28 @@ def my_orders(user: User = Depends(get_current_user), session: Session = Depends
     return [buildOrder(session, o) for o in orders]
 
 @router.post("/{id}/cancel", status_code=status.HTTP_204_NO_CONTENT,summary="Cancel an order (owner or admin) and update back the stock")
-def temp(id: int): return None
+def cancel_order(id: int, user: User = Depends(get_current_user),
+                 session: Session = Depends(get_session)):
+    order = session.get(Order, id)
+    if order is None or (order.id_user != user.id and not user.admin):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Commade introuvable")
+    if order.recovered:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Commande déjà récupérée")
+    if not user.admin and order.pickup_date <= date.now():
+        raise HTTPException(status.HTTP_409_CONFLICT, "Date limite dépassée")
+
+    for om in session.exec(select(OrderMenu).where(OrderMenu.id_order == id)).all():
+        menu = session.get(Menu, om.id_menu)
+        menu.quantity += om.quantity
+        session.add(menu)
+    for op in session.exec(select(OrderProduct).where(OrderProduct.id_order == id)).all():
+        product = session.get(Product, op.id_product)
+        product.quantity += op.quantity
+        session.add(product)
+
+    session.delete(order)  # orders_menu / orders_product partent en ON DELETE CASCADE
+    session.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 @router.get("", response_model=list[OrderOut],dependencies=[Depends(require_admin)], summary="List all orders") #admin only
 def list_orders(recovered: Optional[bool] = None, user_id: Optional[int] =None, session: Session = Depends(get_session)):
