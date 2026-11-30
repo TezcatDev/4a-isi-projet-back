@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, Response, status, HTTPException
 from schemas import (AvailabilityIn, AvailabilityOut, MenuIn, MenuOut,
-                     MenuProductOut, MenuStockIn)
+                     MenuProductOut, MenuStockIn, MenuUpdateIn)
 from datetime import date
 from database import get_session
 from dependencies import require_admin
@@ -92,6 +92,28 @@ def set_availability(id: int,  data: list[AvailabilityIn], admin: User = Depends
 def set_menu_stock(id: int, data: MenuStockIn,admin: User = Depends(require_admin), session: Session = Depends(get_session)):
     menu = getHelper(session, id)
     menu.quantity = data.quantity
+    session.add(menu)
+    session.commit()
+    session.refresh(menu)
+    return printMenus(session, menu)
+
+
+@router.patch("/{id}",response_model=MenuOut, summary="Update a menu")
+def update_menu(id: int, data: MenuUpdateIn, admin: User = Depends(require_admin),session: Session = Depends(get_session)):
+    menu = getHelper(session, id)
+    fields = data.model_dump(exclude_unset=True, exclude={"products"})
+    for x, y in fields.items():
+        setattr(menu, x, y)
+    if data.products is not None:
+        id_list = [p.id_product for p in data.products]
+        if len(set(id_list)) != len(id_list):
+            raise HTTPException(status.HTTP_400_BAD_REQUEST, "produit en double dans le menu")
+        for pid in id_list:
+            if session.get(Product, pid) is None:
+                raise HTTPException(status.HTTP_400_BAD_REQUEST, f"Produit inconnu : débuggage {pid}")
+        session.exec(delete(MenuProduct).where(MenuProduct.id_menu == id))
+        for p in data.products:
+            session.add(MenuProduct(id_menu=id, id_product=p.id_product, quantity=p.quantity))
     session.add(menu)
     session.commit()
     session.refresh(menu)
