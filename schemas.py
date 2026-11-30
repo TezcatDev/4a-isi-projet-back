@@ -111,3 +111,46 @@ class MenuUpdateIn(BaseModel):
     description: Optional[str] = None
     price: Optional[int] = Field(default=None, ge=0)
     products: Optional[list[MenuProductIn]] = None    
+
+class OrderMenuIn(BaseModel):
+    id_menu: int
+    quantity: int = Field(default=1, gt=0)
+
+
+class OrderProductIn(BaseModel):
+    id_product: int
+    quantity: int = Field(default=1, gt=0)
+
+
+class OrderIn(BaseModel):
+    pickup_date: date
+    menus: list[OrderMenuIn] = []
+    products: list[OrderProductIn] = []
+
+
+class OrderStatusIn(BaseModel):
+    recovered: bool
+
+
+class OrderMenuOut(ORM):
+    id_menu: int
+    quantity: int
+    price: int
+
+
+class OrderProductOut(ORM):
+    id_product: int
+    quantity: int
+    price: int
+
+
+class OrderOut(BaseModel):
+    id: int
+    recovered: bool
+    order_date: date
+    pickup_date: date
+    recovered_date: Optional[date]
+    id_user: int
+    price: int
+    menus: list[OrderMenuOut]
+    products: list[OrderProductOut]
