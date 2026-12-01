@@ -57,6 +57,15 @@ routers/                   un fichier par ressource (auth, products, menus, clos
 db/                        sous-module : schéma SQL et script d'initialisation
 ```
 
+### Formes renvoyées
+ 
+- **Utilisateur** : `{id, username, is_admin, is_blocked}`
+- **Produit** : `{id, name, description, quantity, price, available}`
+- **Menu** : `{id, name, description, quantity, price, products: [{id_product, name, quantity}], availabilities: [{id, start_date, end_date, weekday}]}`
+- **Fermeture** : `{id, start_date, end_date, id_admin, reason}`
+- **Commande** : `{id, recovered, order_date, pickup_date, recovered_date, id_user, price, menus: [{id_menu, quantity, price}], products: [{id_product, quantity, price}]}`
+
+
 ##Convention de commits (Gitmoji)
 
 | 🎉 | `:tada:` | Début du projet / premier commit |
